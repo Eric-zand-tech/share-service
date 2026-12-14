@@ -50,3 +50,5 @@ build/
 # Local planning and design notes
 docs/
 **/test/**
+**/.gradle/
+**/gradle/
