@@ -1,0 +1,68 @@
+server:
+  port: ${PORT:4000}
+  servlet:
+    session:
+      timeout: ${SESSION_TIMEOUT:24h}
+      cookie:
+        name: AURAON_SESSION
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: admin-service
+  servlet:
+    multipart:
+      max-file-size: 50MB
+      max-request-size: 55MB
+  datasource:
+    # Temporary dev DB: In-memory H2 in PostgreSQL compatibility mode (prod: PostgreSQL via DB_URL / DB_DRIVER)
+    url: ${DB_URL:jdbc:h2:mem:auraon;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH;DB_CLOSE_DELAY=-1}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+    driver-class-name: ${DB_DRIVER:org.h2.Driver}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: ${REDIS_DATABASE:0}
+      timeout: ${REDIS_TIMEOUT:5000ms}
+  cache:
+    type: redis
+  session:
+    data:
+      redis:
+        namespace: auraon:session
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  sql:
+    init:
+      mode: ${SQL_INIT_MODE:always}
+      schema-locations: classpath:db/schema.sql
+      data-locations: classpath:db/data.sql
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+
+auraon:
+  site-url: ${SITE_URL:https://auraon.io}
+  admin:
+    emails: ${ADMIN_EMAILS:lmdreamfree@163.com}
+  ott:
+    token-ttl-minutes: 5
+
+aliyun:
+  oss:
+    region: ${ALIYUN_OSS_REGION:cn-shenzhen}
+    endpoint: ${ALIYUN_OSS_ENDPOINT:https://oss-cn-shenzhen.aliyuncs.com}
+    bucket: ${ALIYUN_OSS_BUCKET:}
+    access-key-id: ${ALIYUN_OSS_ACCESS_KEY_ID:}
+    access-key-secret: ${ALIYUN_OSS_ACCESS_KEY_SECRET:}
+    cdn-domain: ${ALIYUN_OSS_CDN_DOMAIN:}

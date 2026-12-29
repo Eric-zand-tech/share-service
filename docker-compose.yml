@@ -1,0 +1,26 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: auraon-postgres
+    environment:
+      POSTGRES_DB: auraon
+      POSTGRES_USER: auraon
+      POSTGRES_PASSWORD: auraon_dev_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - auraon_pg_data:/var/lib/postgresql/data
+      - ./admin-service/src/main/resources/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+
+  redis:
+    image: redis:7-alpine
+    container_name: auraon-redis
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - auraon_redis_data:/data
+
+volumes:
+  auraon_pg_data:
+  auraon_redis_data:
