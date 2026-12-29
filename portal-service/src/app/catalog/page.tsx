@@ -10,16 +10,40 @@ import {
 } from '@/lib/types';
 import { Header } from '@/components/Header';
 import { Footer } from '@/components/Footer';
+import { JsonLd } from '@/components/JsonLd';
 import { ProductVisual } from '@/components/ProductVisual';
+import { buildItemListJsonLd } from '@/lib/seo';
 
 export const dynamic = 'force-dynamic';
 
-export const metadata: Metadata = {
-  title: 'Smart Home Hardware Catalog — Plugs, Switches, Doorbells & Relays',
-  description:
-    'Browse AURAON smart plugs, no-neutral wall switches, battery-free kinetic wireless doorbells, and universal 110–240V in-wall & DIN-rail relays.',
-  alternates: { canonical: `${SITE_URL}/catalog` },
-};
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ categoryId?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const categoryId = sp.categoryId;
+  const categories = categoryId && categoryId !== 'all' ? await fetchCategories() : [];
+  const activeCategory = categories.find((c) => String(c.id) === categoryId);
+
+  const title = activeCategory
+    ? `${activeCategory.name} — Smart Home Hardware Catalog`
+    : 'Smart Home Hardware Catalog — Plugs, Switches, Doorbells & Relays';
+  const description =
+    activeCategory?.description ||
+    'Browse AURAON smart plugs, no-neutral wall switches, battery-free kinetic wireless doorbells, and universal 110–240V in-wall & DIN-rail relays.';
+  const canonical = activeCategory
+    ? `${SITE_URL}/catalog?categoryId=${activeCategory.id}`
+    : `${SITE_URL}/catalog`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical },
+    twitter: { card: 'summary_large_image', title, description },
+  };
+}
 
 export default async function UnifiedCatalogPage({
   searchParams,
@@ -50,6 +74,14 @@ export default async function UnifiedCatalogPage({
   return (
     <div className="min-h-screen flex flex-col">
       <Header />
+      <JsonLd
+        data={buildItemListJsonLd(
+          products,
+          activeCategory ? activeCategory.name : 'AURAON Smart Home Hardware Catalog',
+          `${SITE_URL}${buildUrl({})}`,
+          activeCategory?.description || undefined
+        )}
+      />
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-12">
         <div className="mb-10">
           <h1 className="text-4xl font-semibold tracking-tight text-[#1d1d1f]">

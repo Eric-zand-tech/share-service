@@ -31,6 +31,8 @@ export function Footer() {
             <ul className="space-y-2">
               <li><a href="/sitemap.xml" className="hover:text-[#1d1d1f]">/sitemap.xml</a></li>
               <li><a href="/robots.txt" className="hover:text-[#1d1d1f]">/robots.txt</a></li>
+              <li><a href="/llms.txt" className="hover:text-[#1d1d1f]">/llms.txt</a></li>
+              <li><a href="/llms-full.txt" className="hover:text-[#1d1d1f]">/llms-full.txt</a></li>
             </ul>
           </div>
 

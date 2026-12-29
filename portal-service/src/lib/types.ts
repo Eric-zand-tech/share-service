@@ -55,6 +55,19 @@ export interface ProductSku {
   priceTiers: ProductPriceTier[];
 }
 
+export interface ProductFaq {
+  id: number;
+  productId: number;
+  productTitle?: string;
+  question: string;
+  answer: string;
+  sortOrder: number;
+  visibleToVisitor: boolean;
+  active: boolean;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export type ProductStatus = 'ACTIVE' | 'DRAFT' | 'ARCHIVED';
 
 export interface Product {
@@ -73,6 +86,7 @@ export interface Product {
   protocols: ProtocolInfo[];
   certifications: CertificationInfo[];
   skus: ProductSku[];
+  faqs?: ProductFaq[];
   createdAt: string;
   updatedAt: string;
 }

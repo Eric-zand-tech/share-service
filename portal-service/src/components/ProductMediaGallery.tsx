@@ -21,9 +21,9 @@ export function ProductMediaGallery({ product }: { product: Product }) {
 
   return (
     <div className="space-y-4">
-      {/* Main Media Stage — HTML-attribute GEO (alt / aria-label / data-alt-source) per image & video */}
-      <div
-        className="rounded-3xl bg-[#f5f5f7] p-6 sm:p-10 border border-black/5 min-h-[340px] flex items-center justify-center overflow-hidden"
+      {/* Main Media Stage — Standard <figure>, itemProp="image", alt & aria-label */}
+      <figure
+        className="rounded-3xl bg-[#f5f5f7] p-6 sm:p-10 border border-black/5 min-h-[340px] flex items-center justify-center overflow-hidden m-0"
         data-alt-source={
           showingVideo
             ? video?.altSource || product.altSource || undefined
@@ -35,6 +35,7 @@ export function ProductMediaGallery({ product }: { product: Product }) {
             src={resolveMediaUrl(video.url)}
             controls
             playsInline
+            title={video.altSource || product.title}
             aria-label={video.altSource || product.title}
             data-alt-source={video.altSource || undefined}
             className="w-full max-h-80 rounded-2xl bg-black"
@@ -43,6 +44,8 @@ export function ProductMediaGallery({ product }: { product: Product }) {
           <img
             src={resolveMediaUrl(activeImage.url)}
             alt={activeImage.altSource || product.altSource || product.title}
+            title={activeImage.altSource || product.title}
+            itemProp="image"
             data-alt-source={activeImage.altSource || undefined}
             className="w-full h-72 sm:h-80 object-contain rounded-2xl"
           />
@@ -53,7 +56,7 @@ export function ProductMediaGallery({ product }: { product: Product }) {
             className="w-full h-72 sm:h-80"
           />
         )}
-      </div>
+      </figure>
 
       {/* Thumbnail Strip (up to 9 images + 1 video; every item embeds its own AI alt_source in HTML attributes) */}
       {(images.length > 1 || hasVideo) && (

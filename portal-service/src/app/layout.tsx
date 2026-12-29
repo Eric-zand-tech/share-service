@@ -13,14 +13,32 @@ export const metadata: Metadata = {
   },
   description:
     'Apple-grade minimalist smart plugs, no-neutral wall switches, battery-free kinetic wireless doorbells, and universal 110–240V in-wall & DIN-rail relays with Matter 1.3, Thread, Zigbee 3.0 & local MQTT.',
+  authors: [{ name: 'AURAON Smart Home', url: SITE_URL }],
+  alternates: {
+    canonical: SITE_URL,
+    types: {
+      'text/markdown': `${SITE_URL}/llms.txt`,
+    },
+  },
   openGraph: {
     type: 'website',
     siteName: 'AURAON Smart Home',
     locale: 'en_US',
+    url: SITE_URL,
+  },
+  twitter: {
+    card: 'summary_large_image',
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      'max-snippet': -1,
+      'max-image-preview': 'large',
+      'max-video-preview': -1,
+    },
   },
 };
 

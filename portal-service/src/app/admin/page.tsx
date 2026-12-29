@@ -12,6 +12,7 @@ import {
   Film,
   FolderTree,
   Globe,
+  HelpCircle,
   Home,
   Image as ImageIcon,
   Layers,
@@ -49,6 +50,7 @@ import {
   type ProtocolRecord,
 } from '@/components/admin/AdminCatalogMetaPanel';
 import { AdminEmailPanel } from '@/components/admin/AdminEmailPanel';
+import { AdminFaqPanel } from '@/components/admin/AdminFaqPanel';
 import { AdminProductPreviewModal } from '@/components/admin/AdminProductPreviewModal';
 import { ConfirmModal } from '@/components/admin/ConfirmModal';
 
@@ -66,6 +68,7 @@ interface DashboardData {
 type AdminTab =
   | 'home'
   | 'products'
+  | 'faqs'
   | 'categories'
   | 'protocols'
   | 'certifications'
@@ -706,6 +709,8 @@ export default function AdminPortalPage() {
         return ['Admin', '首页'];
       case 'products':
         return ['Admin', '商品管理 Products'];
+      case 'faqs':
+        return ['Admin', 'FAQ 管理'];
       case 'categories':
         return ['Admin', '基础配置', '分类管理'];
       case 'protocols':
@@ -834,6 +839,22 @@ export default function AdminPortalPage() {
               >
                 {products.length}
               </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setTab('faqs');
+                setSidebarOpen(false);
+              }}
+              className={`w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-medium transition cursor-pointer ${
+                tab === 'faqs'
+                  ? 'bg-[#0071e3] text-white shadow-xs'
+                  : 'text-[#a1a1a6] hover:bg-white/[0.06] hover:text-white'
+              }`}
+            >
+              <HelpCircle className="w-4 h-4 shrink-0" />
+              <span>FAQ 管理</span>
             </button>
 
             {/* Collapsible Parent: 基础配置 (分类 / 协议 / 证书 3 个二级菜单) */}
@@ -1721,6 +1742,10 @@ export default function AdminPortalPage() {
               </table>
             </div>
           </div>
+        )}
+
+        {tab === 'faqs' && (
+          <AdminFaqPanel products={products} onChanged={() => loadAll()} />
         )}
 
         {tab === 'categories' && (

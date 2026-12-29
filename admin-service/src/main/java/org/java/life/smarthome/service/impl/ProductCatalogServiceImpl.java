@@ -1,10 +1,7 @@
 package org.java.life.smarthome.service.impl;
 
 import org.java.life.smarthome.domain.dto.*;
-import org.java.life.smarthome.domain.response.ProductMediaResponse;
-import org.java.life.smarthome.domain.response.ProductPriceTierResponse;
-import org.java.life.smarthome.domain.response.ProductResponse;
-import org.java.life.smarthome.domain.response.ProductSkuResponse;
+import org.java.life.smarthome.domain.response.*;
 import org.java.life.smarthome.entity.*;
 import org.java.life.smarthome.enums.CurrencyCode;
 import org.java.life.smarthome.enums.ProductMediaType;
@@ -39,6 +36,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
     private final ProductCertificationRepository productCertificationRepository;
     private final ProductSkuRepository productSkuRepository;
     private final ProductPriceTierRepository productPriceTierRepository;
+    private final ProductFaqRepository productFaqRepository;
     private final CategoryRepository categoryRepository;
     private final ProtocolRepository protocolRepository;
     private final CertificationRepository certificationRepository;
@@ -50,6 +48,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         ProductCertificationRepository productCertificationRepository,
         ProductSkuRepository productSkuRepository,
         ProductPriceTierRepository productPriceTierRepository,
+        ProductFaqRepository productFaqRepository,
         CategoryRepository categoryRepository,
         ProtocolRepository protocolRepository,
         CertificationRepository certificationRepository
@@ -60,6 +59,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         this.productCertificationRepository = productCertificationRepository;
         this.productSkuRepository = productSkuRepository;
         this.productPriceTierRepository = productPriceTierRepository;
+        this.productFaqRepository = productFaqRepository;
         this.categoryRepository = categoryRepository;
         this.protocolRepository = protocolRepository;
         this.certificationRepository = certificationRepository;
@@ -175,6 +175,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         productMediaRepository.deleteByProductId(id);
         productProtocolRepository.deleteByProductId(id);
         productCertificationRepository.deleteByProductId(id);
+        productFaqRepository.deleteByProductId(id);
         return productRepository.removeById(id);
     }
 
@@ -346,6 +347,22 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
             ))
             .toList();
 
+        List<ProductFaqResponse> faqResponses = productFaqRepository.listActiveByProductId(p.getId())
+            .stream()
+            .map(f -> new ProductFaqResponse(
+                f.getId(),
+                f.getProductId(),
+                p.getTitle(),
+                f.getQuestion(),
+                f.getAnswer(),
+                f.getSortOrder() != null ? f.getSortOrder() : 0,
+                Boolean.TRUE.equals(f.getVisibleToVisitor()),
+                Boolean.TRUE.equals(f.getActive()),
+                String.valueOf(f.getCreatedAt()),
+                String.valueOf(f.getUpdatedAt())
+            ))
+            .toList();
+
         return new ProductResponse(
             p.getId(),
             p.getCategoryId(),
@@ -362,6 +379,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
             protocols,
             certifications,
             skuResponses,
+            faqResponses,
             String.valueOf(p.getCreatedAt()),
             String.valueOf(p.getUpdatedAt())
         );

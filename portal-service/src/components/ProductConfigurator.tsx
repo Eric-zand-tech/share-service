@@ -44,13 +44,21 @@ export function ProductConfigurator({ product }: { product: Product }) {
                   }`}
                 >
                   <div>
-                    <div className="text-sm font-mono font-semibold text-[#1d1d1f]">{s.skuCode}</div>
-                    <div className="text-[11px] text-[#6e6e73] mt-0.5">MOQ {minTierQty} pcs</div>
+                    <div itemProp="sku" className="text-sm font-mono font-semibold text-[#1d1d1f]">
+                      {s.skuCode}
+                    </div>
+                    <div className="text-[11px] text-[#6e6e73] mt-0.5">
+                      <abbr title="Minimum Order Quantity" className="no-underline">MOQ</abbr>{' '}
+                      <data value={minTierQty}>{minTierQty}</data> pcs
+                    </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
                     {lowestTier && (
                       <span className="text-xs font-semibold text-[#0071e3]">
-                        From {formatMoney(lowestTier.unitPrice, lowestTier.currency)}
+                        From{' '}
+                        <data value={lowestTier.unitPrice}>
+                          {formatMoney(lowestTier.unitPrice, lowestTier.currency)}
+                        </data>
                       </span>
                     )}
                     {active && <Check className="w-4 h-4 text-[#0071e3]" />}
@@ -82,10 +90,15 @@ export function ProductConfigurator({ product }: { product: Product }) {
                     ? `${t.minQty.toLocaleString()} – ${t.maxQty.toLocaleString()} pcs`
                     : `${t.minQty.toLocaleString()}+ pcs`}
                 </div>
-                <div className="text-xl font-semibold tracking-tight text-[#1d1d1f] mt-1">
+                <data
+                  value={t.unitPrice}
+                  className="block text-xl font-semibold tracking-tight text-[#1d1d1f] mt-1"
+                >
                   {formatMoney(t.unitPrice, t.currency)}
+                </data>
+                <div className="text-[10px] text-[#86868b]">
+                  per unit · <abbr title="Free On Board" className="no-underline">FOB</abbr>
                 </div>
-                <div className="text-[10px] text-[#86868b]">per unit · FOB</div>
               </div>
             ))}
           </div>
@@ -120,11 +133,17 @@ export function ProductConfigurator({ product }: { product: Product }) {
         <div className="grid grid-cols-2 gap-2 text-[11px] text-[#6e6e73] pt-1">
           <div className="flex items-center gap-1.5">
             <Package className="w-3.5 h-3.5 text-[#0071e3] shrink-0" />
-            <span>MOQ from {activeMoq} pcs</span>
+            <span>
+              <abbr title="Minimum Order Quantity" className="no-underline">MOQ</abbr> from{' '}
+              <data value={activeMoq}>{activeMoq}</data> pcs
+            </span>
           </div>
           <div className="flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-[#0071e3] shrink-0" />
-            <span>OEM / ODM Ready</span>
+            <span>
+              <abbr title="Original Equipment Manufacturer" className="no-underline">OEM</abbr> /{' '}
+              <abbr title="Original Design Manufacturer" className="no-underline">ODM</abbr> Ready
+            </span>
           </div>
         </div>
       </div>
