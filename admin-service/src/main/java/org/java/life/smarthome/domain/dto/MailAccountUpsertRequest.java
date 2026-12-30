@@ -12,7 +12,7 @@ public record MailAccountUpsertRequest(
 
     @NotBlank(message = "Account name is required")
     @Size(max = 120)
-    String accountName,
+    String name,
 
     @Size(max = 255)
     String smtpHost,
@@ -28,7 +28,7 @@ public record MailAccountUpsertRequest(
 
     @NotBlank(message = "SMTP authorization password is required")
     @Size(max = 255)
-    String authPassword,
+    String password,
 
     @Size(max = 120)
     String fromName,

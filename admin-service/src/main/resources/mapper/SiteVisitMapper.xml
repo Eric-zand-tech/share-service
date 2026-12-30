@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="org.java.life.smarthome.mapper.SiteVisitMapper">
+
+    <select id="aggregateByPeriod" resultType="org.java.life.smarthome.domain.dto.PeriodSeriesRow">
+        SELECT period,
+               SUM(CASE WHEN type = 2 THEN 1 ELSE 0 END) AS clicks,
+               SUM(CASE WHEN type = 1 THEN 1 ELSE 0 END) AS views,
+               COUNT(*) AS total
+        FROM (
+            SELECT SUBSTRING(CAST(visited_at AS VARCHAR), 1, #{prefixLen}) AS period,
+                   type
+            FROM site_visit
+        ) t
+        GROUP BY period
+        ORDER BY period DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="aggregateByCountry" resultType="org.java.life.smarthome.domain.dto.CountryBreakdownRow">
+        SELECT country_code AS country,
+               COUNT(*) AS events,
+               SUM(CASE WHEN type = 2 THEN 1 ELSE 0 END) AS clicks
+        FROM site_visit
+        GROUP BY country_code
+        ORDER BY events DESC
+        LIMIT 12
+    </select>
+
+    <select id="aggregateTopProducts" resultType="org.java.life.smarthome.domain.dto.TopProductAnalyticsRow">
+        SELECT sv.product_id,
+               COALESCE(p.title, sv.path) AS title,
+               SUM(CASE WHEN sv.type = 2 THEN 1 ELSE 0 END) AS clicks,
+               SUM(CASE WHEN sv.type = 1 THEN 1 ELSE 0 END) AS views,
+               COUNT(*) AS total
+        FROM site_visit sv
+        LEFT JOIN product p ON p.id = sv.product_id
+        WHERE sv.product_id IS NOT NULL
+        GROUP BY sv.product_id, p.title, sv.path
+        ORDER BY total DESC
+        LIMIT 12
+    </select>
+
+</mapper>

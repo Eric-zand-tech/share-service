@@ -34,7 +34,7 @@ export function ProductConfigurator({ product }: { product: Product }) {
                 : 100;
               return (
                 <button
-                  key={s.id || s.skuCode}
+                  key={s.id || s.code}
                   type="button"
                   onClick={() => setSelectedSkuIdx(idx)}
                   className={`w-full text-left px-4 py-3.5 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${
@@ -45,7 +45,7 @@ export function ProductConfigurator({ product }: { product: Product }) {
                 >
                   <div>
                     <div itemProp="sku" className="text-sm font-mono font-semibold text-[#1d1d1f]">
-                      {s.skuCode}
+                      {s.code}
                     </div>
                     <div className="text-[11px] text-[#6e6e73] mt-0.5">
                       <abbr title="Minimum Order Quantity" className="no-underline">MOQ</abbr>{' '}
@@ -77,7 +77,7 @@ export function ProductConfigurator({ product }: { product: Product }) {
             <span className="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">
               Batch Procurement Pricing
             </span>
-            <span className="text-[11px] font-mono text-[#6e6e73]">{activeSku?.skuCode}</span>
+            <span className="text-[11px] font-mono text-[#6e6e73]">{activeSku?.code}</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             {tiers.map((t) => (

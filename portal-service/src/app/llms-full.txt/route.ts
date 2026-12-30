@@ -38,14 +38,14 @@ export async function GET() {
             return `${range}: ${formatMoney(t.unitPrice, t.currency)}`;
           })
           .join(' | ');
-        lines.push(`  - ${sku.skuCode}${tiers ? ` — ${tiers}` : ''}`);
+        lines.push(`  - ${sku.code}${tiers ? ` — ${tiers}` : ''}`);
       }
     }
     lines.push('');
     lines.push(p.altSource || p.seoDescription || p.summary);
-    if (p.richContentMd) {
+    if (p.content) {
       lines.push('');
-      lines.push(p.richContentMd.trim());
+      lines.push(p.content.trim());
     }
     if (p.faqs && p.faqs.length > 0) {
       lines.push('');

@@ -91,7 +91,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
                 .filter(p ->
                     p.title().toLowerCase().contains(needle)
                         || p.summary().toLowerCase().contains(needle)
-                        || p.skus().stream().anyMatch(s -> s.skuCode().toLowerCase().contains(needle))
+                        || p.skus().stream().anyMatch(s -> s.code().toLowerCase().contains(needle))
                 )
                 .toList();
         }
@@ -124,7 +124,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         entity.setCategoryId(req.categoryId());
         entity.setTitle(req.title());
         entity.setSummary(req.summary() != null ? req.summary() : "");
-        entity.setRichContentMd(req.richContentMd() != null ? req.richContentMd() : "");
+        entity.setContent(req.content() != null ? req.content() : "");
         entity.setSeoTitle(StringUtils.hasText(req.seoTitle()) ? req.seoTitle() : req.title());
         entity.setSeoDescription(StringUtils.hasText(req.seoDescription()) ? req.seoDescription() : entity.getSummary());
         entity.setAltSource(req.altSource() != null ? req.altSource() : "");
@@ -289,12 +289,12 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         for (ProductMedia m : mediaList) {
             ProductMediaResponse mr = new ProductMediaResponse(
                 m.getId(),
-                m.getMediaType(),
+                m.getType(),
                 m.getUrl(),
                 m.getAltSource() != null ? m.getAltSource() : "",
                 m.getSortOrder() != null ? m.getSortOrder() : 0
             );
-            if (m.getMediaType() == ProductMediaType.VIDEO) {
+            if (m.getType() == ProductMediaType.VIDEO) {
                 if (video == null) {
                     video = mr;
                 }
@@ -341,7 +341,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         List<ProductSkuResponse> skuResponses = skus.stream()
             .map(s -> new ProductSkuResponse(
                 s.getId(),
-                s.getSkuCode(),
+                s.getCode(),
                 s.getSortOrder() != null ? s.getSortOrder() : 0,
                 tiersBySku.getOrDefault(s.getId(), List.of())
             ))
@@ -356,7 +356,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
                 f.getQuestion(),
                 f.getAnswer(),
                 f.getSortOrder() != null ? f.getSortOrder() : 0,
-                Boolean.TRUE.equals(f.getVisibleToVisitor()),
+                Boolean.TRUE.equals(f.getVisible()),
                 Boolean.TRUE.equals(f.getActive()),
                 String.valueOf(f.getCreatedAt()),
                 String.valueOf(f.getUpdatedAt())
@@ -369,7 +369,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
             catName,
             p.getTitle(),
             p.getSummary(),
-            p.getRichContentMd(),
+            p.getContent(),
             p.getSeoTitle(),
             p.getSeoDescription(),
             p.getAltSource(),
@@ -395,8 +395,8 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         if (media == null) {
             return;
         }
-        long imageCount = media.stream().filter(m -> m.mediaType() == ProductMediaType.IMAGE).count();
-        long videoCount = media.stream().filter(m -> m.mediaType() == ProductMediaType.VIDEO).count();
+        long imageCount = media.stream().filter(m -> m.type() == ProductMediaType.IMAGE).count();
+        long videoCount = media.stream().filter(m -> m.type() == ProductMediaType.VIDEO).count();
         if (imageCount > MAX_IMAGES) {
             throw new IllegalArgumentException("Maximum " + MAX_IMAGES + " images allowed per product.");
         }
@@ -414,7 +414,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         for (ProductMediaRequest mr : media) {
             ProductMedia m = new ProductMedia();
             m.setProductId(productId);
-            m.setMediaType(mr.mediaType());
+            m.setType(mr.type());
             m.setUrl(mr.url());
             m.setAltSource(mr.altSource() != null ? mr.altSource() : "");
             m.setSortOrder(mr.sortOrder() != null ? mr.sortOrder() : idx);
@@ -464,7 +464,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
             ProductSku s = new ProductSku();
             s.setId(sr.id());
             s.setProductId(productId);
-            s.setSkuCode(sr.skuCode());
+            s.setCode(sr.code());
             s.setSortOrder(sr.sortOrder() != null ? sr.sortOrder() : idx++);
             productSkuRepository.save(s);
 

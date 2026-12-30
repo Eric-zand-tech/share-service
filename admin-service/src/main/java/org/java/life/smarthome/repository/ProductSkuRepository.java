@@ -22,7 +22,7 @@ public class ProductSkuRepository extends CrudRepository<ProductSkuMapper, Produ
         LambdaQueryWrapper<ProductSku> queryWrapper = Wrappers.<ProductSku>lambdaQuery()
             .eq(ProductSku::getProductId, productId)
             .orderByAsc(ProductSku::getSortOrder)
-            .orderByAsc(ProductSku::getSkuCode);
+            .orderByAsc(ProductSku::getCode);
         return list(queryWrapper);
     }
 

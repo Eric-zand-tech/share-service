@@ -22,7 +22,7 @@ public class ProductMedia {
     /**
      * 媒体类型（IMAGE 图片 / VIDEO 视频）
      */
-    private ProductMediaType mediaType;
+    private ProductMediaType type;
     /**
      * 阿里云 OSS 公网访问 URL
      */
@@ -52,12 +52,12 @@ public class ProductMedia {
         this.productId = productId;
     }
 
-    public ProductMediaType getMediaType() {
-        return mediaType;
+    public ProductMediaType getType() {
+        return type;
     }
 
-    public void setMediaType(ProductMediaType mediaType) {
-        this.mediaType = mediaType;
+    public void setType(ProductMediaType type) {
+        this.type = type;
     }
 
     public String getUrl() {

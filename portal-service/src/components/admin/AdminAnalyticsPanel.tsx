@@ -27,8 +27,8 @@ interface AnalyticsResponse {
   recentEvents: {
     id: number;
     productId: number | null;
-    pagePath: string;
-    eventType: string;
+    path: string;
+    type: string;
     countryCode: string;
     city: string;
     referrer: string;
@@ -229,10 +229,10 @@ export function AdminAnalyticsPanel() {
                   </td>
                   <td className="py-2.5 px-3">
                     <span className="px-2 py-0.5 rounded-full bg-[#f5f5f7] font-medium text-[#1d1d1f]">
-                      {ev.eventType}
+                      {ev.type}
                     </span>
                   </td>
-                  <td className="py-2.5 px-3 font-mono">{ev.pagePath}</td>
+                  <td className="py-2.5 px-3 font-mono">{ev.path}</td>
                   <td className="py-2.5 px-3 truncate max-w-[180px]">{ev.referrer}</td>
                 </tr>
               ))}

@@ -10,9 +10,9 @@ public record TrackEventRequest(
     Long productId,
 
     @Size(max = 255)
-    String pagePath,
+    String path,
 
-    VisitEventType eventType,
+    VisitEventType type,
 
     @Size(max = 8)
     String countryCode,

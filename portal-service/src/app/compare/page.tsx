@@ -58,7 +58,7 @@ export default async function ComparePage() {
                         {p.title}
                       </Link>
                       <span className="font-mono text-[11px] text-[#6e6e73]">
-                        {(p.skus || []).map((v) => v.skuCode).join(' / ')}
+                        {(p.skus || []).map((v) => v.code).join(' / ')}
                       </span>
                     </td>
                     <td className="py-4 px-4 text-[#1d1d1f]">{p.categoryName}</td>

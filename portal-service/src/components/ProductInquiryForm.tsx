@@ -50,7 +50,7 @@ export function ProductInquiryForm({
       (p) =>
         p.title.toLowerCase().includes(q) ||
         (p.categoryName || '').toLowerCase().includes(q) ||
-        (p.skus || []).some((s) => s.skuCode.toLowerCase().includes(q))
+        (p.skus || []).some((s) => s.code.toLowerCase().includes(q))
     );
   }, [products, searchQuery]);
 

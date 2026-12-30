@@ -76,7 +76,7 @@ type AdminTab =
 
 function defaultSku(skuPrefix = 'AUR-NEW'): ProductSku {
   return {
-    skuCode: `${skuPrefix}-STD`,
+    code: `${skuPrefix}-STD`,
     priceTiers: [
       { minQty: 100, maxQty: 499, unitPrice: 12.5, currency: 'USD' },
       { minQty: 500, maxQty: 999, unitPrice: 10.8, currency: 'USD' },
@@ -137,7 +137,7 @@ export default function AdminPortalPage() {
     images: [] as ProductMedia[],
     video: null as ProductMedia | null,
     skus: [defaultSku()] as ProductSku[],
-    richContentMd: '',
+    content: '',
     protocolIds: [] as number[],
     certificationIds: [] as number[],
     status: 'ACTIVE' as ProductStatus,
@@ -272,7 +272,7 @@ export default function AdminPortalPage() {
       images: [],
       video: null,
       skus: [defaultSku()],
-      richContentMd:
+      content:
         '## Product Highlights\n\n- **Local-First Control**: Works offline via `Matter 1.3` and `MQTT`.\n- **OEM / ODM Ready**: Custom logo, packaging, and firmware.\n\n| Parameter | Value |\n| :--- | :--- |\n| Input Voltage | 110–240V AC |\n| Max Load | 16A / 3680W |',
       protocolIds: protocols.slice(0, 2).map((p) => p.id),
       certificationIds: certifications.slice(0, 2).map((c) => c.id),
@@ -297,7 +297,7 @@ export default function AdminPortalPage() {
         p.skus && p.skus.length > 0
           ? p.skus
           : [defaultSku(`AUR-P${p.id}`)],
-      richContentMd: p.richContentMd || '',
+      content: p.content || '',
       protocolIds: (p.protocols || []).map((pr) => pr.id),
       certificationIds: (p.certifications || []).map((c) => c.id),
       status: p.status,
@@ -363,7 +363,7 @@ export default function AdminPortalPage() {
       const urls = await uploadMediaBatch(files.slice(0, remaining));
       if (urls.length) {
         const uploaded: ProductMedia[] = urls.map((url, idx) => ({
-          mediaType: 'IMAGE',
+          type: 'IMAGE',
           url,
           altSource: '',
           sortOrder: form.images.length + idx,
@@ -387,7 +387,7 @@ export default function AdminPortalPage() {
         setForm((prev) => ({
           ...prev,
           video: {
-            mediaType: 'VIDEO',
+            type: 'VIDEO',
             url,
             altSource: prev.video?.altSource || '',
             sortOrder: 0,
@@ -516,7 +516,7 @@ export default function AdminPortalPage() {
 
     const mediaPayload: ProductMedia[] = [
       ...form.images.map((img, idx) => ({
-        mediaType: 'IMAGE' as const,
+        type: 'IMAGE' as const,
         url: img.url,
         altSource: img.altSource || '',
         sortOrder: idx,
@@ -524,7 +524,7 @@ export default function AdminPortalPage() {
       ...(form.video && form.video.url.trim()
         ? [
             {
-              mediaType: 'VIDEO' as const,
+              type: 'VIDEO' as const,
               url: form.video.url.trim(),
               altSource: form.video.altSource || '',
               sortOrder: 0,
@@ -537,7 +537,7 @@ export default function AdminPortalPage() {
       categoryId: form.categoryId,
       title: form.title,
       summary: form.summary,
-      richContentMd: form.richContentMd,
+      content: form.content,
       seoTitle: form.seoTitle,
       seoDescription: form.seoDescription,
       altSource: form.altSource,
@@ -546,7 +546,7 @@ export default function AdminPortalPage() {
       protocolIds: form.protocolIds,
       certificationIds: form.certificationIds,
       skus: form.skus.map((v, idx) => ({
-        skuCode: v.skuCode,
+        code: v.code,
         sortOrder: idx + 1,
         priceTiers: v.priceTiers.map((t) => ({
           minQty: Number(t.minQty) || 1,
@@ -728,7 +728,7 @@ export default function AdminPortalPage() {
     categoryName: categories.find((c) => c.id === form.categoryId)?.name || '未选分类',
     title: form.title,
     summary: form.summary,
-    richContentMd: form.richContentMd,
+    content: form.content,
     seoTitle: form.seoTitle,
     seoDescription: form.seoDescription,
     altSource: form.altSource,
@@ -1340,7 +1340,7 @@ export default function AdminPortalPage() {
                             ...prev,
                             video: url
                               ? {
-                                  mediaType: 'VIDEO',
+                                  type: 'VIDEO',
                                   url,
                                   altSource: prev.video?.altSource || '',
                                   sortOrder: 0,
@@ -1358,7 +1358,7 @@ export default function AdminPortalPage() {
                             ...prev,
                             video: prev.video
                               ? { ...prev.video, altSource: e.target.value }
-                              : { mediaType: 'VIDEO', url: '', altSource: e.target.value, sortOrder: 0 },
+                              : { type: 'VIDEO', url: '', altSource: e.target.value, sortOrder: 0 },
                           }))
                         }
                         placeholder="AI alt_source for this video (what this demo video shows...)"
@@ -1409,8 +1409,8 @@ export default function AdminPortalPage() {
                           <label className="block text-[11px] text-[#6e6e73] mb-1">SKU Code *</label>
                           <input
                             required
-                            value={variant.skuCode}
-                            onChange={(e) => updateVariant(vIdx, { skuCode: e.target.value })}
+                            value={variant.code}
+                            onChange={(e) => updateVariant(vIdx, { code: e.target.value })}
                             placeholder="e.g. AUR-PLG-PRO-EU"
                             className="w-full px-3 py-1.5 rounded-lg bg-[#f5f5f7] font-mono"
                           />
@@ -1557,15 +1557,15 @@ export default function AdminPortalPage() {
                   <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                     <textarea
                       rows={9}
-                      value={form.richContentMd}
-                      onChange={(e) => setForm({ ...form, richContentMd: e.target.value })}
+                      value={form.content}
+                      onChange={(e) => setForm({ ...form, content: e.target.value })}
                       className="w-full p-3.5 rounded-2xl bg-[#f5f5f7] font-mono text-xs leading-relaxed outline-none focus:ring-2 focus:ring-[#0071e3]"
                     />
                     <div className="p-4 rounded-2xl border border-black/8 bg-white max-h-60 overflow-y-auto">
                       <div className="text-[10px] font-semibold uppercase tracking-wider text-[#86868b] mb-2">
                         Live Storefront Preview
                       </div>
-                      <MarkdownRenderer content={form.richContentMd} />
+                      <MarkdownRenderer content={form.content} />
                     </div>
                   </div>
                 </div>
@@ -1657,7 +1657,7 @@ export default function AdminPortalPage() {
                         <td className="py-3.5 px-4">
                           <div className="font-semibold text-[#1d1d1f]">{p.title}</div>
                           <div className="font-mono text-[11px] text-[#6e6e73]">
-                            {(p.skus || []).map((v) => v.skuCode).join(' · ')}
+                            {(p.skus || []).map((v) => v.code).join(' · ')}
                           </div>
                         </td>
                         <td className="py-3.5 px-4 text-[#1d1d1f]">{p.categoryName}</td>

@@ -7,7 +7,7 @@ import org.java.life.smarthome.enums.ProductMediaType;
  */
 public record ProductMediaResponse(
     Long id,
-    ProductMediaType mediaType,
+    ProductMediaType type,
     String url,
     String altSource,
     int sortOrder

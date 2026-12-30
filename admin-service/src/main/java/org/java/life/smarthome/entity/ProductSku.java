@@ -21,7 +21,7 @@ public class ProductSku {
     /**
      * 唯一 SKU 编码
      */
-    private String skuCode;
+    private String code;
     /**
      * 展示排序权重（升序）
      */
@@ -43,12 +43,12 @@ public class ProductSku {
         this.productId = productId;
     }
 
-    public String getSkuCode() {
-        return skuCode;
+    public String getCode() {
+        return code;
     }
 
-    public void setSkuCode(String skuCode) {
-        this.skuCode = skuCode;
+    public void setCode(String code) {
+        this.code = code;
     }
 
     public Integer getSortOrder() {

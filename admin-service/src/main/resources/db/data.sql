@@ -1,4 +1,4 @@
--- 初始种子数据（12 张规范化表，全表统一 BIGINT 自增主键 id）
+-- 初始种子数据（13 张规范化表，全表统一 BIGINT 自增主键 id）
 
 INSERT INTO category (id, name, description, sort_order, active) VALUES
 (1, 'Smart Plugs',        'Precision energy-metering smart plugs with Matter 1.3 & local MQTT.', 1, TRUE),
@@ -27,7 +27,7 @@ INSERT INTO certification (id, name, full_name, certificate_no) VALUES
 (8, 'IP65',             'IEC 60529 Dust & Water Jet Protection',         NULL);
 
 INSERT INTO product (
-    id, category_id, title, summary, rich_content_md,
+    id, category_id, title, summary, content,
     seo_title, seo_description, alt_source, status
 ) VALUES
 (
@@ -86,7 +86,7 @@ INSERT INTO product (
     1
 );
 
-INSERT INTO product_media (id, product_id, media_type, url, alt_source, sort_order) VALUES
+INSERT INTO product_media (id, product_id, type, url, alt_source, sort_order) VALUES
 (1, 1, 1, '/images/products/relay-1pm-mini.jpg',  'Front product studio shot of AURAON Relay 1PM Mini ultra-compact 35x29x16mm in-wall smart relay showing precision terminals and Matter 1.3 status LED.', 0),
 (2, 2, 1, '/images/products/pro-2pm-din.jpg',     'Front studio image of AURAON Pro 2PM 35mm DIN-rail dual 16A smart relay with anodized aluminum housing and RJ45 Ethernet port.', 0),
 (3, 3, 1, '/images/products/plug-pro-matter.jpg', 'Studio product shot of AURAON Plug Pro Matter energy-metering smart plug in matte white Type F Schuko finish with subtle blue LED ring.', 0),
@@ -138,7 +138,7 @@ INSERT INTO product_certification (id, product_id, certification_id) VALUES
 (21, 5, 8),
 (22, 5, 5);
 
-INSERT INTO product_sku (id, product_id, sku_code, sort_order) VALUES
+INSERT INTO product_sku (id, product_id, code, sort_order) VALUES
 (1,  1, 'AUR-RLY-1PM-STD', 1),
 (2,  1, 'AUR-RLY-1PM-ZIG', 2),
 (3,  2, 'AUR-PRO-2PM-ETH', 1),
@@ -182,7 +182,7 @@ INSERT INTO product_price_tier (id, sku_id, min_qty, max_qty, unit_price, curren
 (29, 10, 500,  999,  13.80, 1),
 (30, 10, 1000, NULL, 11.90, 1);
 
-INSERT INTO site_visit (id, product_id, page_path, event_type, country_code, city, referrer) VALUES
+INSERT INTO site_visit (id, product_id, path, type, country_code, city, referrer) VALUES
 (1, NULL, '/',           1, 'DE', 'Munich',    'google.com'),
 (2, 1,    '/products/1', 2, 'GB', 'London',    'direct'),
 (3, 3,    '/products/3', 1, 'US', 'Austin',    'bing.com'),

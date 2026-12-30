@@ -90,7 +90,7 @@ export default async function ProductDetailPage({
 
   const videoLd = buildVideoObjectJsonLd(product);
   const allFaqs = product.faqs || [];
-  const visibleFaqs = allFaqs.filter((f) => f.visibleToVisitor);
+  const visibleFaqs = allFaqs.filter((f) => f.visible);
   const faqLd = allFaqs.length > 0 ? buildFaqJsonLd(allFaqs) : null;
   const structuredData = [
     buildProductJsonLd(product),
@@ -184,12 +184,12 @@ export default async function ProductDetailPage({
         </div>
       </div>
 
-      {product.richContentMd && (
+      {product.content && (
         <section
           aria-label="Product Specifications and Details"
           className="rounded-3xl bg-white border border-black/8 p-7 sm:p-10 mb-12"
         >
-          <MarkdownRenderer content={product.richContentMd} />
+          <MarkdownRenderer content={product.content} />
         </section>
       )}
 

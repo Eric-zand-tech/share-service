@@ -23,7 +23,7 @@ public record ProductFaqUpsertRequest(
     @Min(value = 0, message = "Sort order must be >= 0")
     Integer sortOrder,
 
-    Boolean visibleToVisitor,
+    Boolean visible,
 
     Boolean active
 ) {}

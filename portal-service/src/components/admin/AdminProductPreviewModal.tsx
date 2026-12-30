@@ -106,7 +106,7 @@ export function AdminProductPreviewModal({
                           : 100;
                         return (
                           <button
-                            key={`${s.skuCode}-${idx}`}
+                            key={`${s.code}-${idx}`}
                             type="button"
                             onClick={() => setSelectedSkuIdx(idx)}
                             className={`w-full text-left px-4 py-3 rounded-2xl border transition flex items-center justify-between gap-3 cursor-pointer ${
@@ -117,7 +117,7 @@ export function AdminProductPreviewModal({
                           >
                             <div>
                               <div className="text-sm font-mono font-semibold text-[#1d1d1f]">
-                                {s.skuCode || `SKU-${idx + 1}`}
+                                {s.code || `SKU-${idx + 1}`}
                               </div>
                               <div className="text-[11px] text-[#6e6e73] mt-0.5">MOQ {minTierQty} pcs</div>
                             </div>
@@ -142,7 +142,7 @@ export function AdminProductPreviewModal({
                       <span className="text-xs font-semibold uppercase tracking-wider text-[#1d1d1f]">
                         Batch Procurement Pricing
                       </span>
-                      <span className="text-[11px] font-mono text-[#6e6e73]">{activeSku?.skuCode}</span>
+                      <span className="text-[11px] font-mono text-[#6e6e73]">{activeSku?.code}</span>
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                       {tiers.map((t, idx) => (
@@ -165,9 +165,9 @@ export function AdminProductPreviewModal({
             </div>
 
             {/* Markdown Rich Content */}
-            {product.richContentMd && (
+            {product.content && (
               <section className="rounded-3xl bg-white border border-black/8 p-6 sm:p-8 mb-8">
-                <MarkdownRenderer content={product.richContentMd} />
+                <MarkdownRenderer content={product.content} />
               </section>
             )}
 

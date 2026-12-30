@@ -14,8 +14,8 @@ export function ProductTracker({
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         productId: productId || null,
-        pagePath: typeof window !== 'undefined' ? window.location.pathname : '/',
-        eventType: productId ? 'PRODUCT_CLICK' : 'PAGE_VIEW',
+        path: typeof window !== 'undefined' ? window.location.pathname : '/',
+        type: productId ? 'PRODUCT_CLICK' : 'PAGE_VIEW',
         referrer: typeof document !== 'undefined' && document.referrer ? document.referrer : 'direct',
       }),
     }).catch(() => {});

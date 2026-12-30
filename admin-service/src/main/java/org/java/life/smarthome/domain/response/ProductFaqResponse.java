@@ -10,7 +10,7 @@ public record ProductFaqResponse(
     String question,
     String answer,
     Integer sortOrder,
-    Boolean visibleToVisitor,
+    Boolean visible,
     Boolean active,
     String createdAt,
     String updatedAt

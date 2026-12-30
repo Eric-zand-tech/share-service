@@ -15,7 +15,7 @@ public record ProductResponse(
     String categoryName,
     String title,
     String summary,
-    String richContentMd,
+    String content,
     String seoTitle,
     String seoDescription,
     String altSource,

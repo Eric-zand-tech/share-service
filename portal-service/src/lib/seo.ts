@@ -53,7 +53,7 @@ export function buildProductJsonLd(product: Product) {
       const best = sorted[0];
       return {
         '@type': 'Offer',
-        sku: sku.skuCode,
+        sku: sku.code,
         url,
         priceCurrency: best.currency,
         price: Number(best.unitPrice).toFixed(2),
@@ -76,7 +76,7 @@ export function buildProductJsonLd(product: Product) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.title,
-    sku: product.skus?.[0]?.skuCode || String(product.id),
+    sku: product.skus?.[0]?.code || String(product.id),
     description: product.altSource || product.seoDescription || product.summary,
     image: (product.images || []).map((img) => ({
       '@type': 'ImageObject',

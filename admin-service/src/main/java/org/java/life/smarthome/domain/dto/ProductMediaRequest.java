@@ -11,7 +11,7 @@ import org.java.life.smarthome.enums.ProductMediaType;
  */
 public record ProductMediaRequest(
     @NotNull(message = "Media type is required")
-    ProductMediaType mediaType,
+    ProductMediaType type,
 
     @NotBlank(message = "Media URL is required")
     @Size(max = 512, message = "Media URL must be at most 512 characters")

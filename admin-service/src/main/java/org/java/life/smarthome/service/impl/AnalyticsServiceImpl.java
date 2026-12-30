@@ -39,14 +39,14 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         String country = StringUtils.hasText(req.countryCode())
             ? req.countryCode().toUpperCase()
             : (StringUtils.hasText(fallbackCountry) ? fallbackCountry.toUpperCase() : "UNKNOWN");
-        VisitEventType eventType = req.eventType() != null
-            ? req.eventType()
+        VisitEventType type = req.type() != null
+            ? req.type()
             : (req.productId() != null ? VisitEventType.PRODUCT_CLICK : VisitEventType.PAGE_VIEW);
 
         SiteVisit visit = new SiteVisit();
         visit.setProductId(req.productId());
-        visit.setPagePath(StringUtils.hasText(req.pagePath()) ? req.pagePath() : "/");
-        visit.setEventType(eventType);
+        visit.setPath(StringUtils.hasText(req.path()) ? req.path() : "/");
+        visit.setType(type);
         visit.setCountryCode(country);
         visit.setCity(req.city() != null ? req.city() : "");
         visit.setReferrer(StringUtils.hasText(req.referrer())

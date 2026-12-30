@@ -32,7 +32,7 @@ public class Product {
     /**
      * 商品详情 Markdown 富文本
      */
-    private String richContentMd;
+    private String content;
     /**
      * SEO Meta Title
      */
@@ -90,12 +90,12 @@ public class Product {
         this.summary = summary;
     }
 
-    public String getRichContentMd() {
-        return richContentMd;
+    public String getContent() {
+        return content;
     }
 
-    public void setRichContentMd(String richContentMd) {
-        this.richContentMd = richContentMd;
+    public void setContent(String content) {
+        this.content = content;
     }
 
     public String getSeoTitle() {

@@ -94,12 +94,12 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
         MailAccount account = new MailAccount();
         account.setId(id);
         account.setProvider(provider);
-        account.setAccountName(req.accountName());
+        account.setName(req.name());
         account.setSmtpHost(host);
         account.setSmtpPort(port);
         account.setSslEnabled(ssl);
         account.setUsername(req.username());
-        account.setAuthPassword(req.authPassword());
+        account.setPassword(req.password());
         account.setFromName(req.fromName() != null ? req.fromName() : "AURAON Smart Home");
         account.setFromEmail(req.fromEmail());
         account.setReplyTo(req.replyTo() != null ? req.replyTo() : req.fromEmail());
@@ -225,8 +225,8 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
         String toEmail,
         String subject,
         String body,
-        MailKind kind,
-        String selectedProductIds
+        MailKind type,
+        String productIds
     ) {
         MailAccount cfg = mailAccountRepository.findActiveDefault();
         MailSendStatus status = MailSendStatus.UNCONFIGURED;
@@ -239,7 +239,7 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
                 sender.setHost(cfg.getSmtpHost());
                 sender.setPort(cfg.getSmtpPort());
                 sender.setUsername(cfg.getUsername());
-                sender.setPassword(cfg.getAuthPassword());
+                sender.setPassword(cfg.getPassword());
                 Properties props = new Properties();
                 props.put("mail.smtp.auth", "true");
                 if (Boolean.TRUE.equals(cfg.getSslEnabled())) {
@@ -274,8 +274,8 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
         record.setAccountId(cfg != null ? cfg.getId() : null);
         record.setToEmail(toEmail);
         record.setSubject(subject);
-        record.setKind(kind);
-        record.setSelectedProductIds(selectedProductIds != null ? selectedProductIds : "");
+        record.setType(type);
+        record.setProductIds(productIds != null ? productIds : "");
         record.setStatus(status);
         record.setDetail(detail);
         record.setCreatedAt(OffsetDateTime.now());

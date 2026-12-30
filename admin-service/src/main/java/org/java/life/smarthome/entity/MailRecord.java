@@ -33,11 +33,11 @@ public class MailRecord {
     /**
      * 邮件类型（OTT / PRODUCT_INQUIRY / TEST）
      */
-    private MailKind kind;
+    private MailKind type;
     /**
      * 客户多选的意向商品 ID 列表（逗号分隔）
      */
-    private String selectedProductIds;
+    private String productIds;
     /**
      * 发送状态（SENT / UNCONFIGURED / FAILED）
      */
@@ -83,20 +83,20 @@ public class MailRecord {
         this.subject = subject;
     }
 
-    public MailKind getKind() {
-        return kind;
+    public MailKind getType() {
+        return type;
     }
 
-    public void setKind(MailKind kind) {
-        this.kind = kind;
+    public void setType(MailKind type) {
+        this.type = type;
     }
 
-    public String getSelectedProductIds() {
-        return selectedProductIds;
+    public String getProductIds() {
+        return productIds;
     }
 
-    public void setSelectedProductIds(String selectedProductIds) {
-        this.selectedProductIds = selectedProductIds;
+    public void setProductIds(String productIds) {
+        this.productIds = productIds;
     }
 
     public MailSendStatus getStatus() {

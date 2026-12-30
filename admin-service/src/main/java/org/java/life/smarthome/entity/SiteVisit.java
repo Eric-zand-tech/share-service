@@ -24,11 +24,11 @@ public class SiteVisit {
     /**
      * 访问页面路径（如 /、/catalog、/products/xxx）
      */
-    private String pagePath;
+    private String path;
     /**
      * 事件类型（PAGE_VIEW / PRODUCT_CLICK）
      */
-    private VisitEventType eventType;
+    private VisitEventType type;
     /**
      * 访客来源国家 ISO-2 代码
      */
@@ -62,20 +62,20 @@ public class SiteVisit {
         this.productId = productId;
     }
 
-    public String getPagePath() {
-        return pagePath;
+    public String getPath() {
+        return path;
     }
 
-    public void setPagePath(String pagePath) {
-        this.pagePath = pagePath;
+    public void setPath(String path) {
+        this.path = path;
     }
 
-    public VisitEventType getEventType() {
-        return eventType;
+    public VisitEventType getType() {
+        return type;
     }
 
-    public void setEventType(VisitEventType eventType) {
-        this.eventType = eventType;
+    public void setType(VisitEventType type) {
+        this.type = type;
     }
 
     public String getCountryCode() {

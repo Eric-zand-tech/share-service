@@ -24,7 +24,7 @@ public class MailAccount {
     /**
      * 配置名称（如 163 业务发件箱）
      */
-    private String accountName;
+    private String name;
     /**
      * SMTP 服务器地址
      */
@@ -44,7 +44,7 @@ public class MailAccount {
     /**
      * SMTP 授权码/密码
      */
-    private String authPassword;
+    private String password;
     /**
      * 发件人展示名
      */
@@ -86,12 +86,12 @@ public class MailAccount {
         this.provider = provider;
     }
 
-    public String getAccountName() {
-        return accountName;
+    public String getName() {
+        return name;
     }
 
-    public void setAccountName(String accountName) {
-        this.accountName = accountName;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getSmtpHost() {
@@ -126,12 +126,12 @@ public class MailAccount {
         this.username = username;
     }
 
-    public String getAuthPassword() {
-        return authPassword;
+    public String getPassword() {
+        return password;
     }
 
-    public void setAuthPassword(String authPassword) {
-        this.authPassword = authPassword;
+    public void setPassword(String password) {
+        this.password = password;
     }
 
     public String getFromName() {

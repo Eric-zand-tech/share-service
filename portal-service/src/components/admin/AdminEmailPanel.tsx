@@ -16,12 +16,12 @@ interface MailProviderOption {
 interface MailAccount {
   id: number;
   provider: string;
-  accountName: string;
+  name: string;
   smtpHost: string;
   smtpPort: number;
   sslEnabled: boolean;
   username: string;
-  authPassword: string;
+  password: string;
   fromName: string;
   fromEmail: string;
   replyTo: string;
@@ -33,8 +33,8 @@ interface MailRecord {
   id: number;
   toEmail: string;
   subject: string;
-  kind: string;
-  selectedProductIds: string;
+  type: string;
+  productIds: string;
   status: string;
   detail: string;
   createdAt: string;
@@ -52,12 +52,12 @@ export function AdminEmailPanel() {
 
   const [form, setForm] = useState({
     provider: 'NETEASE_163',
-    accountName: '163 业务发件箱',
+    name: '163 业务发件箱',
     smtpHost: 'smtp.163.com',
     smtpPort: 465,
     sslEnabled: true,
     username: '',
-    authPassword: '',
+    password: '',
     fromName: 'AURAON Smart Home',
     fromEmail: '',
     replyTo: '',
@@ -84,7 +84,7 @@ export function AdminEmailPanel() {
     setForm((prev) => ({
       ...prev,
       provider: providerCode,
-      accountName: matched ? `${matched.displayName} 发件箱` : prev.accountName,
+      name: matched ? `${matched.displayName} 发件箱` : prev.name,
       smtpHost: matched ? matched.defaultHost : prev.smtpHost,
       smtpPort: matched ? matched.defaultPort : prev.smtpPort,
       sslEnabled: matched ? matched.defaultSsl : prev.sslEnabled,
@@ -102,7 +102,7 @@ export function AdminEmailPanel() {
     });
     if (res.ok) {
       setSavedMsg('Mail account added and activated.');
-      setForm((prev) => ({ ...prev, username: '', authPassword: '', fromEmail: '', replyTo: '' }));
+      setForm((prev) => ({ ...prev, username: '', password: '', fromEmail: '', replyTo: '' }));
       load();
     } else {
       const err = await res.json().catch(() => ({}));
@@ -186,8 +186,8 @@ export function AdminEmailPanel() {
               <label className="block text-[#6e6e73] mb-1">Account Label</label>
               <input
                 required
-                value={form.accountName}
-                onChange={(e) => setForm({ ...form, accountName: e.target.value })}
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-[#f5f5f7]"
               />
             </div>
@@ -224,8 +224,8 @@ export function AdminEmailPanel() {
               <input
                 type="password"
                 required
-                value={form.authPassword}
-                onChange={(e) => setForm({ ...form, authPassword: e.target.value })}
+                value={form.password}
+                onChange={(e) => setForm({ ...form, password: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl bg-[#f5f5f7] font-mono"
               />
             </div>
@@ -297,7 +297,7 @@ export function AdminEmailPanel() {
                 >
                   <div>
                     <div className="font-semibold text-[#1d1d1f] flex items-center gap-2">
-                      <span>{acc.accountName}</span>
+                      <span>{acc.name}</span>
                       <span className="px-2 py-0.5 rounded bg-white font-mono text-[10px]">{acc.provider}</span>
                       {acc.isDefault && (
                         <span className="px-2 py-0.5 rounded bg-[#0071e3] text-white text-[10px]">Default</span>
@@ -363,13 +363,13 @@ export function AdminEmailPanel() {
                   <div className="flex justify-between gap-2">
                     <span className="font-semibold text-[#1d1d1f] truncate">{r.toEmail}</span>
                     <span className="font-mono text-[10px] uppercase px-2 py-0.5 rounded bg-white shrink-0">
-                      {r.kind} · {r.status}
+                      {r.type} · {r.status}
                     </span>
                   </div>
                   <div className="text-[#1d1d1f] mt-0.5">{r.subject}</div>
-                  {r.selectedProductIds && (
+                  {r.productIds && (
                     <div className="text-[10px] font-mono text-[#0071e3] mt-0.5">
-                      Products: {r.selectedProductIds}
+                      Products: {r.productIds}
                     </div>
                   )}
                   <div className="text-[11px] text-[#6e6e73] mt-0.5">{r.detail}</div>
@@ -383,7 +383,7 @@ export function AdminEmailPanel() {
       <ConfirmModal
         open={Boolean(pendingDelete)}
         title="确认删除发件邮箱"
-        description={`确定要永久删除邮箱配置「${pendingDelete?.accountName || ''}（${pendingDelete?.fromEmail || ''}）」吗？此操作不可撤销。`}
+        description={`确定要永久删除邮箱配置「${pendingDelete?.name || ''}（${pendingDelete?.fromEmail || ''}）」吗？此操作不可撤销。`}
         loading={deleting}
         onCancel={() => setPendingDelete(null)}
         onConfirm={confirmRemoveAccount}

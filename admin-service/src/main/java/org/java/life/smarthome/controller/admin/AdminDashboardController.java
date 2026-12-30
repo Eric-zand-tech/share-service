@@ -46,7 +46,7 @@ public class AdminDashboardController {
         List<ProductResponse> products = productCatalogService.listProducts(null, null, null, null, true);
         List<MailRecord> records = emailDispatchService.listRecentRecords(50);
         int inquiryMailCount = (int) records.stream()
-            .filter(r -> r.getKind() == MailKind.PRODUCT_INQUIRY)
+            .filter(r -> r.getType() == MailKind.PRODUCT_INQUIRY)
             .count();
         AnalyticsSummaryResponse analytics = analyticsService.getSummary(AnalyticsGranularity.DAY);
 

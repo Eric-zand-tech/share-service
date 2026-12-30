@@ -16,7 +16,7 @@ const EMPTY_FORM = {
   question: '',
   answer: '',
   sortOrder: 0,
-  visibleToVisitor: true,
+  visible: true,
   active: true,
 };
 
@@ -83,7 +83,7 @@ export function AdminFaqPanel({ products, onChanged }: AdminFaqPanelProps) {
       question: faq.question,
       answer: faq.answer,
       sortOrder: faq.sortOrder ?? 0,
-      visibleToVisitor: Boolean(faq.visibleToVisitor),
+      visible: Boolean(faq.visible),
       active: Boolean(faq.active),
     });
   };
@@ -108,7 +108,7 @@ export function AdminFaqPanel({ products, onChanged }: AdminFaqPanelProps) {
           question: form.question.trim(),
           answer: form.answer.trim(),
           sortOrder: Number(form.sortOrder) || 0,
-          visibleToVisitor: form.visibleToVisitor,
+          visible: form.visible,
           active: form.active,
         }),
       });
@@ -236,8 +236,8 @@ export function AdminFaqPanel({ products, onChanged }: AdminFaqPanelProps) {
           <label className="inline-flex items-center gap-2 cursor-pointer">
             <input
               type="checkbox"
-              checked={form.visibleToVisitor}
-              onChange={(e) => setForm({ ...form, visibleToVisitor: e.target.checked })}
+              checked={form.visible}
+              onChange={(e) => setForm({ ...form, visible: e.target.checked })}
               className="accent-[#0071e3] w-4 h-4"
             />
             <span>前台详情页折叠展示（不勾选则仅写入 FAQPage JSON-LD 与 /llms-full.txt 供 AI 读取）</span>
@@ -363,12 +363,12 @@ export function AdminFaqPanel({ products, onChanged }: AdminFaqPanelProps) {
                     <div className="flex flex-col gap-1 items-start">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                          faq.visibleToVisitor
+                          faq.visible
                             ? 'bg-[#0071e3]/10 text-[#0071e3]'
                             : 'bg-black/6 text-[#6e6e73]'
                         }`}
                       >
-                        {faq.visibleToVisitor ? '前台展示 + AI 可读' : '仅 AI 可读'}
+                        {faq.visible ? '前台展示 + AI 可读' : '仅 AI 可读'}
                       </span>
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-semibold ${

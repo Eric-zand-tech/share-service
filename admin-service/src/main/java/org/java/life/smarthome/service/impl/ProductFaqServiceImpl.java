@@ -71,7 +71,7 @@ public class ProductFaqServiceImpl implements ProductFaqService {
         entity.setQuestion(req.question().trim());
         entity.setAnswer(req.answer().trim());
         entity.setSortOrder(Objects.nonNull(req.sortOrder()) ? req.sortOrder() : 0);
-        entity.setVisibleToVisitor(Objects.nonNull(req.visibleToVisitor()) ? req.visibleToVisitor() : false);
+        entity.setVisible(Objects.nonNull(req.visible()) ? req.visible() : false);
         entity.setActive(Objects.nonNull(req.active()) ? req.active() : true);
         if (Objects.isNull(existing)) {
             entity.setCreatedAt(now);
@@ -100,7 +100,7 @@ public class ProductFaqServiceImpl implements ProductFaqService {
             faq.getQuestion(),
             faq.getAnswer(),
             Objects.nonNull(faq.getSortOrder()) ? faq.getSortOrder() : 0,
-            Boolean.TRUE.equals(faq.getVisibleToVisitor()),
+            Boolean.TRUE.equals(faq.getVisible()),
             Boolean.TRUE.equals(faq.getActive()),
             String.valueOf(faq.getCreatedAt()),
             String.valueOf(faq.getUpdatedAt())

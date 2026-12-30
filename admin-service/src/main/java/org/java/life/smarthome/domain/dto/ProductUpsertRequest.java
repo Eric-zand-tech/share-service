@@ -24,7 +24,7 @@ public record ProductUpsertRequest(
     @Size(max = 500)
     String summary,
 
-    String richContentMd,
+    String content,
 
     @Size(max = 255)
     String seoTitle,

@@ -41,7 +41,7 @@ public class ProductFaq {
     /**
      * 是否对前台客户展示（false=仅给 AI 读；true=前台折叠展示且给 AI 读）
      */
-    private Boolean visibleToVisitor;
+    private Boolean visible;
 
     /**
      * 是否启用
@@ -98,12 +98,12 @@ public class ProductFaq {
         this.sortOrder = sortOrder;
     }
 
-    public Boolean getVisibleToVisitor() {
-        return visibleToVisitor;
+    public Boolean getVisible() {
+        return visible;
     }
 
-    public void setVisibleToVisitor(Boolean visibleToVisitor) {
-        this.visibleToVisitor = visibleToVisitor;
+    public void setVisible(Boolean visible) {
+        this.visible = visible;
     }
 
     public Boolean getActive() {

@@ -20,7 +20,7 @@ export interface Category {
 
 export interface ProductMedia {
   id?: number;
-  mediaType: 'IMAGE' | 'VIDEO';
+  type: 'IMAGE' | 'VIDEO';
   url: string;
   altSource: string;
   sortOrder?: number;
@@ -50,7 +50,7 @@ export interface ProductPriceTier {
 
 export interface ProductSku {
   id?: number;
-  skuCode: string;
+  code: string;
   sortOrder?: number;
   priceTiers: ProductPriceTier[];
 }
@@ -62,7 +62,7 @@ export interface ProductFaq {
   question: string;
   answer: string;
   sortOrder: number;
-  visibleToVisitor: boolean;
+  visible: boolean;
   active: boolean;
   createdAt?: string;
   updatedAt?: string;
@@ -76,7 +76,7 @@ export interface Product {
   categoryName: string;
   title: string;
   summary: string;
-  richContentMd: string;
+  content: string;
   seoTitle: string;
   seoDescription: string;
   altSource: string;
