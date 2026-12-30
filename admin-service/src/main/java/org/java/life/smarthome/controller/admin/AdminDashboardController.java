@@ -3,7 +3,6 @@ package org.java.life.smarthome.controller.admin;
 import org.java.life.smarthome.domain.response.AnalyticsSummaryResponse;
 import org.java.life.smarthome.domain.response.DashboardKpisResponse;
 import org.java.life.smarthome.domain.response.DashboardResponse;
-import org.java.life.smarthome.domain.response.ProductResponse;
 import org.java.life.smarthome.entity.MailRecord;
 import org.java.life.smarthome.enums.AnalyticsGranularity;
 import org.java.life.smarthome.enums.MailKind;
@@ -43,22 +42,18 @@ public class AdminDashboardController {
      */
     @GetMapping
     public ResponseEntity<DashboardResponse> dashboard() {
-        List<ProductResponse> products = productCatalogService.listProducts(null, null, null, null, true);
-        List<MailRecord> records = emailDispatchService.listRecentRecords(50);
-        int inquiryMailCount = (int) records.stream()
-            .filter(r -> r.getType() == MailKind.PRODUCT_INQUIRY)
-            .count();
+        List<MailRecord> recentRecords = emailDispatchService.listRecentRecords(10);
         AnalyticsSummaryResponse analytics = analyticsService.getSummary(AnalyticsGranularity.DAY);
 
         DashboardKpisResponse kpis = new DashboardKpisResponse(
-            products.size(),
+            productCatalogService.countAllProducts(),
             productCatalogService.countAllSkus(),
-            emailDispatchService.listAccounts().size(),
-            inquiryMailCount,
+            emailDispatchService.countAccounts(),
+            emailDispatchService.countRecordsByType(MailKind.PRODUCT_INQUIRY),
             analytics.totals().totalClicks(),
             analytics.totals().totalEvents()
         );
 
-        return ResponseEntity.ok(new DashboardResponse(kpis, records.stream().limit(10).toList()));
+        return ResponseEntity.ok(new DashboardResponse(kpis, recentRecords));
     }
 }

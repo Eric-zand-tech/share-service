@@ -5,6 +5,7 @@ import org.java.life.smarthome.domain.dto.SendProductInquiryEmailRequest;
 import org.java.life.smarthome.domain.response.MailProviderOptionResponse;
 import org.java.life.smarthome.entity.MailAccount;
 import org.java.life.smarthome.entity.MailRecord;
+import org.java.life.smarthome.enums.MailKind;
 
 import java.util.List;
 
@@ -22,6 +23,11 @@ public interface EmailDispatchService {
      * 查询后台配置的全部发件邮箱账号。
      */
     List<MailAccount> listAccounts();
+
+    /**
+     * 统计后台已配置的发件邮箱账号总数。
+     */
+    int countAccounts();
 
     /**
      * 新增或更新发件邮箱账号。
@@ -42,6 +48,11 @@ public interface EmailDispatchService {
      * 查询最近的邮件发送记录。
      */
     List<MailRecord> listRecentRecords(int limit);
+
+    /**
+     * 按邮件类型统计发送记录总数。
+     */
+    int countRecordsByType(MailKind type);
 
     /**
      * 发送后台管理员一次性邮箱登录（OTT）Magic Link 邮件。

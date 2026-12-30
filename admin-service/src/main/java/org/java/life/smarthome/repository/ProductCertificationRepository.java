@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.spring.repository.CrudRepository;
 import org.java.life.smarthome.entity.ProductCertification;
 import org.java.life.smarthome.mapper.ProductCertificationMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -16,15 +17,15 @@ import java.util.List;
 public class ProductCertificationRepository extends CrudRepository<ProductCertificationMapper, ProductCertification> {
 
     /**
-     * 查询指定商品关联的全部证书 ID 列表。
+     * 批量查询多个商品关联的全部证书关系记录。
      */
-    public List<Long> listCertificationIdsByProductId(Long productId) {
+    public List<ProductCertification> listByProductIds(List<Long> productIds) {
+        if (CollectionUtils.isEmpty(productIds)) {
+            return List.of();
+        }
         LambdaQueryWrapper<ProductCertification> queryWrapper = Wrappers.<ProductCertification>lambdaQuery()
-            .eq(ProductCertification::getProductId, productId);
-        return list(queryWrapper)
-            .stream()
-            .map(ProductCertification::getCertificationId)
-            .toList();
+            .in(ProductCertification::getProductId, productIds);
+        return list(queryWrapper);
     }
 
     /**

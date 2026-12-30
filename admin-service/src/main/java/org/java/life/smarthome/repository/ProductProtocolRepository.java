@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.spring.repository.CrudRepository;
 import org.java.life.smarthome.entity.ProductProtocol;
 import org.java.life.smarthome.mapper.ProductProtocolMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -16,15 +17,15 @@ import java.util.List;
 public class ProductProtocolRepository extends CrudRepository<ProductProtocolMapper, ProductProtocol> {
 
     /**
-     * 查询指定商品关联的全部协议 ID 列表。
+     * 批量查询多个商品关联的全部协议关系记录。
      */
-    public List<Long> listProtocolIdsByProductId(Long productId) {
+    public List<ProductProtocol> listByProductIds(List<Long> productIds) {
+        if (CollectionUtils.isEmpty(productIds)) {
+            return List.of();
+        }
         LambdaQueryWrapper<ProductProtocol> queryWrapper = Wrappers.<ProductProtocol>lambdaQuery()
-            .eq(ProductProtocol::getProductId, productId);
-        return list(queryWrapper)
-            .stream()
-            .map(ProductProtocol::getProtocolId)
-            .toList();
+            .in(ProductProtocol::getProductId, productIds);
+        return list(queryWrapper);
     }
 
     /**

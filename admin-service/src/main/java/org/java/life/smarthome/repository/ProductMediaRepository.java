@@ -6,6 +6,7 @@ import com.baomidou.mybatisplus.spring.repository.CrudRepository;
 import org.java.life.smarthome.entity.ProductMedia;
 import org.java.life.smarthome.mapper.ProductMediaMapper;
 import org.springframework.stereotype.Repository;
+import org.springframework.util.CollectionUtils;
 
 import java.util.List;
 
@@ -16,11 +17,14 @@ import java.util.List;
 public class ProductMediaRepository extends CrudRepository<ProductMediaMapper, ProductMedia> {
 
     /**
-     * 按排序权重升序查询指定商品的全部图片与视频。
+     * 按排序权重升序批量查询多个商品的图片与视频。
      */
-    public List<ProductMedia> listByProductId(Long productId) {
+    public List<ProductMedia> listByProductIds(List<Long> productIds) {
+        if (CollectionUtils.isEmpty(productIds)) {
+            return List.of();
+        }
         LambdaQueryWrapper<ProductMedia> queryWrapper = Wrappers.<ProductMedia>lambdaQuery()
-            .eq(ProductMedia::getProductId, productId)
+            .in(ProductMedia::getProductId, productIds)
             .orderByAsc(ProductMedia::getSortOrder);
         return list(queryWrapper);
     }

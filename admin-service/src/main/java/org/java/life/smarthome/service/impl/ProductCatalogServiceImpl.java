@@ -12,14 +12,17 @@ import org.springframework.cache.annotation.CacheEvict;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /**
  * 商品目录核心服务：负责商品主表、媒体资源（最多 9 图 + 1 视频及各自 AI altSource）、多规格、批次阶梯采购价、分类、通信协议及合规证书的查询与维护。
@@ -29,6 +32,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
 
     private static final int MAX_IMAGES = 9;
     private static final int MAX_VIDEOS = 1;
+    private static final int DEFAULT_BATCH_SIZE = 1000;
 
     private final ProductRepository productRepository;
     private final ProductMediaRepository productMediaRepository;
@@ -76,26 +80,8 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         ProductStatus status,
         boolean includeAllStatuses
     ) {
-        List<Product> products = productRepository.search(categoryId, status, includeAllStatuses);
-        List<ProductResponse> views = products.stream().map(this::toProductView).toList();
-
-        if (StringUtils.hasText(protocolCode) && !"all".equalsIgnoreCase(protocolCode)) {
-            String needle = protocolCode.toLowerCase();
-            views = views.stream()
-                .filter(p -> p.protocols().stream().anyMatch(pr -> pr.getCode().equalsIgnoreCase(needle)))
-                .toList();
-        }
-        if (StringUtils.hasText(q)) {
-            String needle = q.toLowerCase();
-            views = views.stream()
-                .filter(p ->
-                    p.title().toLowerCase().contains(needle)
-                        || p.summary().toLowerCase().contains(needle)
-                        || p.skus().stream().anyMatch(s -> s.code().toLowerCase().contains(needle))
-                )
-                .toList();
-        }
-        return views;
+        List<Product> products = productRepository.search(categoryId, protocolCode, q, status, includeAllStatuses);
+        return toProductViews(products);
     }
 
     /**
@@ -123,11 +109,11 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         entity.setId(existing != null ? existing.getId() : req.id());
         entity.setCategoryId(req.categoryId());
         entity.setTitle(req.title());
-        entity.setSummary(req.summary() != null ? req.summary() : "");
-        entity.setContent(req.content() != null ? req.content() : "");
+        entity.setSummary(req.summary());
+        entity.setContent(req.content());
         entity.setSeoTitle(StringUtils.hasText(req.seoTitle()) ? req.seoTitle() : req.title());
         entity.setSeoDescription(StringUtils.hasText(req.seoDescription()) ? req.seoDescription() : entity.getSummary());
-        entity.setAltSource(req.altSource() != null ? req.altSource() : "");
+        entity.setAltSource(req.altSource());
         entity.setStatus(req.status() != null ? req.status() : ProductStatus.ACTIVE);
         if (existing == null) {
             entity.setCreatedAt(now);
@@ -136,9 +122,13 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
 
         productRepository.saveOrUpdate(entity);
         Long productId = entity.getId();
+
         syncProductMedia(productId, req.media());
+
         syncProductProtocols(productId, req.protocolIds());
+
         syncProductCertifications(productId, req.certificationIds());
+
         syncProductSkus(productId, req.skus());
 
         return toProductView(entity);
@@ -180,8 +170,17 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
     }
 
     /**
+     * 统计全站商品总数（用于后台仪表盘 KPI）。
+     */
+    @Override
+    public int countAllProducts() {
+        return (int) productRepository.count();
+    }
+
+    /**
      * 统计全站已配置的商品 SKU 总数（用于后台仪表盘 KPI）。
      */
+    @Override
     public int countAllSkus() {
         return (int) productSkuRepository.count();
     }
@@ -202,7 +201,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         Category e = new Category();
         e.setId(id);
         e.setName(req.name());
-        e.setDescription(req.description() != null ? req.description() : "");
+        e.setDescription(req.description());
         e.setSortOrder(req.sortOrder() != null ? req.sortOrder() : 10);
         e.setActive(req.active() != null ? req.active() : true);
         e.setCreatedAt(OffsetDateTime.now());
@@ -234,7 +233,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         Protocol e = new Protocol();
         e.setCode(req.code().toLowerCase().replaceAll("[^a-z0-9_-]+", ""));
         e.setName(req.name());
-        e.setDescription(req.description() != null ? req.description() : "");
+        e.setDescription(req.description());
         protocolRepository.saveOrUpdate(e);
         return e;
     }
@@ -277,52 +276,59 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
     }
 
     /**
-     * 将 Product 实体及其关联分类、媒体（图集+视频）、协议、证书、多规格与批次阶梯价组装为前端响应模型。
+     * 将单个 Product 实体及其关联数据组装为前端响应模型。
      */
+    @Override
     public ProductResponse toProductView(Product p) {
-        Category cat = categoryRepository.getById(p.getCategoryId());
-        String catName = cat != null ? cat.getName() : "";
+        return toProductViews(List.of(p)).getFirst();
+    }
 
-        List<ProductMedia> mediaList = productMediaRepository.listByProductId(p.getId());
-        List<ProductMediaResponse> images = new ArrayList<>();
-        ProductMediaResponse video = null;
-        for (ProductMedia m : mediaList) {
-            ProductMediaResponse mr = new ProductMediaResponse(
-                m.getId(),
-                m.getType(),
-                m.getUrl(),
-                m.getAltSource() != null ? m.getAltSource() : "",
-                m.getSortOrder() != null ? m.getSortOrder() : 0
-            );
-            if (m.getType() == ProductMediaType.VIDEO) {
-                if (video == null) {
-                    video = mr;
-                }
-            } else if (images.size() < MAX_IMAGES) {
-                images.add(mr);
-            }
+    /**
+     * 批量将商品列表组装为完整响应模型（按 productIds 一次性批量查询关联表，杜绝 N+1 查询）。
+     */
+    private List<ProductResponse> toProductViews(List<Product> products) {
+        if (CollectionUtils.isEmpty(products)) {
+            return List.of();
         }
 
-        List<Long> protoIds = productProtocolRepository.listProtocolIdsByProductId(p.getId());
-        Map<Long, Protocol> protoMap = protocolRepository.listOrdered().stream()
-            .collect(Collectors.toMap(Protocol::getId, Function.identity(), (a, b) -> a));
-        List<Protocol> protocols = protoIds.stream()
-            .map(protoMap::get)
-            .filter(pr -> pr != null)
+        List<Long> productIds = products.stream().map(Product::getId).toList();
+        List<Long> categoryIds = products.stream()
+            .map(Product::getCategoryId)
+            .filter(Objects::nonNull)
+            .distinct()
             .toList();
 
-        List<Long> certIds = productCertificationRepository.listCertificationIdsByProductId(p.getId());
-        Map<Long, Certification> certMap = certificationRepository.listOrdered().stream()
-            .collect(Collectors.toMap(Certification::getId, Function.identity(), (a, b) -> a));
-        List<Certification> certifications = certIds.stream()
-            .map(certMap::get)
-            .filter(c -> c != null)
-            .toList();
+        Map<Long, String> categoryNameById = CollectionUtils.isEmpty(categoryIds)
+            ? Map.of()
+            : categoryRepository.listByIds(categoryIds).stream()
+                .collect(Collectors.toMap(Category::getId, Category::getName, (a, b) -> a));
 
-        List<ProductSku> skus = productSkuRepository.listByProductId(p.getId());
-        List<Long> skuIds = skus.stream().map(ProductSku::getId).toList();
-        Map<Long, List<ProductPriceTierResponse>> tiersBySku = productPriceTierRepository
-            .listBySkuIds(skuIds)
+        Map<Long, List<ProductMedia>> mediaByProductId = productMediaRepository.listByProductIds(productIds).stream()
+            .collect(Collectors.groupingBy(ProductMedia::getProductId));
+
+        Map<Long, List<Long>> protocolIdsByProductId = productProtocolRepository.listByProductIds(productIds).stream()
+            .collect(Collectors.groupingBy(
+                ProductProtocol::getProductId,
+                Collectors.mapping(ProductProtocol::getProtocolId, Collectors.toList())
+            ));
+        Map<Long, Protocol> protocolById = CollectionUtils.isEmpty(protocolIdsByProductId)
+            ? Map.of()
+            : protocolRepository.listOrdered().stream()
+                .collect(Collectors.toMap(Protocol::getId, Function.identity(), (a, b) -> a));
+
+        Map<Long, List<Long>> certIdsByProductId = productCertificationRepository.listByProductIds(productIds).stream()
+            .collect(Collectors.groupingBy(
+                ProductCertification::getProductId,
+                Collectors.mapping(ProductCertification::getCertificationId, Collectors.toList())
+            ));
+        Map<Long, Certification> certById = CollectionUtils.isEmpty(certIdsByProductId)
+            ? Map.of()
+            : certificationRepository.listOrdered().stream()
+                .collect(Collectors.toMap(Certification::getId, Function.identity(), (a, b) -> a));
+
+        List<ProductSku> allSkus = productSkuRepository.listByProductIds(productIds);
+        List<Long> allSkuIds = allSkus.stream().map(ProductSku::getId).toList();
+        Map<Long, List<ProductPriceTierResponse>> tiersBySkuId = productPriceTierRepository.listBySkuIds(allSkuIds)
             .stream()
             .collect(Collectors.groupingBy(
                 ProductPriceTier::getSkuId,
@@ -337,25 +343,86 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
                     Collectors.toList()
                 )
             ));
+        Map<Long, List<ProductSku>> skusByProductId = allSkus.stream()
+            .collect(Collectors.groupingBy(ProductSku::getProductId));
+
+        Map<Long, List<ProductFaq>> faqsByProductId = productFaqRepository.listActiveByProductIds(productIds).stream()
+            .collect(Collectors.groupingBy(ProductFaq::getProductId));
+
+        return products.stream()
+            .map(p -> buildProductResponse(
+                p,
+                categoryNameById.getOrDefault(p.getCategoryId(), ""),
+                mediaByProductId.getOrDefault(p.getId(), List.of()),
+                protocolIdsByProductId.getOrDefault(p.getId(), List.of()),
+                protocolById,
+                certIdsByProductId.getOrDefault(p.getId(), List.of()),
+                certById,
+                skusByProductId.getOrDefault(p.getId(), List.of()),
+                tiersBySkuId,
+                faqsByProductId.getOrDefault(p.getId(), List.of())
+            ))
+            .toList();
+    }
+
+    private ProductResponse buildProductResponse(
+        Product p,
+        String categoryName,
+        List<ProductMedia> mediaList,
+        List<Long> protocolIds,
+        Map<Long, Protocol> protocolById,
+        List<Long> certIds,
+        Map<Long, Certification> certById,
+        List<ProductSku> skus,
+        Map<Long, List<ProductPriceTierResponse>> tiersBySkuId,
+        List<ProductFaq> faqs
+    ) {
+        List<ProductMediaResponse> images = new ArrayList<>();
+        ProductMediaResponse video = null;
+        for (ProductMedia m : mediaList) {
+            ProductMediaResponse mr = new ProductMediaResponse(
+                m.getId(),
+                m.getType(),
+                m.getUrl(),
+                m.getAltSource(),
+                Objects.nonNull(m.getSortOrder()) ? m.getSortOrder() : 0
+            );
+            if (m.getType() == ProductMediaType.VIDEO) {
+                if (Objects.isNull(video)) {
+                    video = mr;
+                }
+            } else if (images.size() < MAX_IMAGES) {
+                images.add(mr);
+            }
+        }
+
+        List<Protocol> protocols = protocolIds.stream()
+            .map(protocolById::get)
+            .filter(Objects::nonNull)
+            .toList();
+
+        List<Certification> certifications = certIds.stream()
+            .map(certById::get)
+            .filter(Objects::nonNull)
+            .toList();
 
         List<ProductSkuResponse> skuResponses = skus.stream()
             .map(s -> new ProductSkuResponse(
                 s.getId(),
                 s.getCode(),
-                s.getSortOrder() != null ? s.getSortOrder() : 0,
-                tiersBySku.getOrDefault(s.getId(), List.of())
+                Objects.nonNull(s.getSortOrder()) ? s.getSortOrder() : 0,
+                tiersBySkuId.getOrDefault(s.getId(), List.of())
             ))
             .toList();
 
-        List<ProductFaqResponse> faqResponses = productFaqRepository.listActiveByProductId(p.getId())
-            .stream()
+        List<ProductFaqResponse> faqResponses = faqs.stream()
             .map(f -> new ProductFaqResponse(
                 f.getId(),
                 f.getProductId(),
                 p.getTitle(),
                 f.getQuestion(),
                 f.getAnswer(),
-                f.getSortOrder() != null ? f.getSortOrder() : 0,
+                Objects.nonNull(f.getSortOrder()) ? f.getSortOrder() : 0,
                 Boolean.TRUE.equals(f.getVisible()),
                 Boolean.TRUE.equals(f.getActive()),
                 String.valueOf(f.getCreatedAt()),
@@ -366,7 +433,7 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
         return new ProductResponse(
             p.getId(),
             p.getCategoryId(),
-            catName,
+            categoryName,
             p.getTitle(),
             p.getSummary(),
             p.getContent(),
@@ -406,51 +473,48 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
     }
 
     private void syncProductMedia(Long productId, List<ProductMediaRequest> media) {
-        if (media == null) {
+        if (Objects.isNull(media)) {
             return;
         }
         productMediaRepository.deleteByProductId(productId);
-        int idx = 0;
-        for (ProductMediaRequest mr : media) {
-            ProductMedia m = new ProductMedia();
-            m.setProductId(productId);
-            m.setType(mr.type());
-            m.setUrl(mr.url());
-            m.setAltSource(mr.altSource() != null ? mr.altSource() : "");
-            m.setSortOrder(mr.sortOrder() != null ? mr.sortOrder() : idx);
-            idx++;
-            productMediaRepository.save(m);
+        List<ProductMedia> entities = IntStream.range(0, media.size())
+            .mapToObj(i -> toProductMedia(productId, media.get(i), i))
+            .toList();
+        if (!CollectionUtils.isEmpty(entities)) {
+            productMediaRepository.saveBatch(entities, DEFAULT_BATCH_SIZE);
         }
     }
 
     private void syncProductProtocols(Long productId, List<Long> protocolIds) {
-        if (protocolIds == null) {
+        if (Objects.isNull(protocolIds)) {
             return;
         }
         productProtocolRepository.deleteByProductId(productId);
-        for (Long pid : protocolIds.stream().distinct().toList()) {
-            ProductProtocol pp = new ProductProtocol();
-            pp.setProductId(productId);
-            pp.setProtocolId(pid);
-            productProtocolRepository.save(pp);
+        List<ProductProtocol> entities = protocolIds.stream()
+            .distinct()
+            .map(pid -> toProductProtocol(productId, pid))
+            .toList();
+        if (!CollectionUtils.isEmpty(entities)) {
+            productProtocolRepository.saveBatch(entities, DEFAULT_BATCH_SIZE);
         }
     }
 
     private void syncProductCertifications(Long productId, List<Long> certificationIds) {
-        if (certificationIds == null) {
+        if (Objects.isNull(certificationIds)) {
             return;
         }
         productCertificationRepository.deleteByProductId(productId);
-        for (Long cid : certificationIds.stream().distinct().toList()) {
-            ProductCertification pc = new ProductCertification();
-            pc.setProductId(productId);
-            pc.setCertificationId(cid);
-            productCertificationRepository.save(pc);
+        List<ProductCertification> entities = certificationIds.stream()
+            .distinct()
+            .map(cid -> toProductCertification(productId, cid))
+            .toList();
+        if (!CollectionUtils.isEmpty(entities)) {
+            productCertificationRepository.saveBatch(entities, DEFAULT_BATCH_SIZE);
         }
     }
 
     private void syncProductSkus(Long productId, List<ProductSkuRequest> skus) {
-        if (skus == null) {
+        if (Objects.isNull(skus)) {
             return;
         }
         List<Long> oldIds = productSkuRepository.listByProductId(productId).stream()
@@ -458,27 +522,66 @@ public class ProductCatalogServiceImpl implements ProductCatalogService {
             .toList();
         productPriceTierRepository.deleteBySkuIds(oldIds);
         productSkuRepository.deleteByProductId(productId);
-
-        int idx = 1;
-        for (ProductSkuRequest sr : skus) {
-            ProductSku s = new ProductSku();
-            s.setId(sr.id());
-            s.setProductId(productId);
-            s.setCode(sr.code());
-            s.setSortOrder(sr.sortOrder() != null ? sr.sortOrder() : idx++);
-            productSkuRepository.save(s);
-
-            if (sr.priceTiers() != null) {
-                for (PriceTierRequest tr : sr.priceTiers()) {
-                    ProductPriceTier tier = new ProductPriceTier();
-                    tier.setSkuId(s.getId());
-                    tier.setMinQty(tr.minQty());
-                    tier.setMaxQty(tr.maxQty());
-                    tier.setUnitPrice(tr.unitPrice());
-                    tier.setCurrency(tr.currency() != null ? tr.currency() : CurrencyCode.USD);
-                    productPriceTierRepository.save(tier);
-                }
-            }
+        if (CollectionUtils.isEmpty(skus)) {
+            return;
         }
+
+        List<ProductSku> skuEntities = IntStream.range(0, skus.size())
+            .mapToObj(i -> toProductSku(productId, skus.get(i), i + 1))
+            .toList();
+        productSkuRepository.saveBatch(skuEntities, DEFAULT_BATCH_SIZE);
+
+        List<ProductPriceTier> tierEntities = IntStream.range(0, skus.size())
+            .filter(i -> !CollectionUtils.isEmpty(skus.get(i).priceTiers()))
+            .boxed()
+            .flatMap(i -> skus.get(i).priceTiers().stream()
+                .map(tr -> toPriceTier(skuEntities.get(i).getId(), tr)))
+            .toList();
+        if (!CollectionUtils.isEmpty(tierEntities)) {
+            productPriceTierRepository.saveBatch(tierEntities, DEFAULT_BATCH_SIZE);
+        }
+    }
+
+    private ProductMedia toProductMedia(Long productId, ProductMediaRequest req, int defaultOrder) {
+        ProductMedia media = new ProductMedia();
+        media.setProductId(productId);
+        media.setType(req.type());
+        media.setUrl(req.url());
+        media.setAltSource(req.altSource());
+        media.setSortOrder(Objects.nonNull(req.sortOrder()) ? req.sortOrder() : defaultOrder);
+        return media;
+    }
+
+    private ProductProtocol toProductProtocol(Long productId, Long protocolId) {
+        ProductProtocol pp = new ProductProtocol();
+        pp.setProductId(productId);
+        pp.setProtocolId(protocolId);
+        return pp;
+    }
+
+    private ProductCertification toProductCertification(Long productId, Long certificationId) {
+        ProductCertification pc = new ProductCertification();
+        pc.setProductId(productId);
+        pc.setCertificationId(certificationId);
+        return pc;
+    }
+
+    private ProductSku toProductSku(Long productId, ProductSkuRequest req, int defaultOrder) {
+        ProductSku sku = new ProductSku();
+        sku.setId(req.id());
+        sku.setProductId(productId);
+        sku.setCode(req.code());
+        sku.setSortOrder(Objects.nonNull(req.sortOrder()) ? req.sortOrder() : defaultOrder);
+        return sku;
+    }
+
+    private ProductPriceTier toPriceTier(Long skuId, PriceTierRequest req) {
+        ProductPriceTier tier = new ProductPriceTier();
+        tier.setSkuId(skuId);
+        tier.setMinQty(req.minQty());
+        tier.setMaxQty(req.maxQty());
+        tier.setUnitPrice(req.unitPrice());
+        tier.setCurrency(Objects.nonNull(req.currency()) ? req.currency() : CurrencyCode.USD);
+        return tier;
     }
 }

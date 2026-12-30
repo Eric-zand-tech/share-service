@@ -50,6 +50,11 @@ public interface ProductCatalogService {
     boolean deleteProduct(Long id);
 
     /**
+     * 统计全站商品总数。
+     */
+    int countAllProducts();
+
+    /**
      * 统计全站已配置的商品 SKU 总数。
      */
     int countAllSkus();

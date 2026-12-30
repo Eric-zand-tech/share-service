@@ -19,6 +19,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 import org.springframework.util.StringUtils;
 
 import java.time.OffsetDateTime;
@@ -68,6 +69,14 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
     @Cacheable(cacheNames = "emailSettings", key = "'accounts'")
     public List<MailAccount> listAccounts() {
         return mailAccountRepository.listAllOrdered();
+    }
+
+    /**
+     * 统计后台已配置的发件邮箱账号总数。
+     */
+    @Override
+    public int countAccounts() {
+        return (int) mailAccountRepository.count();
     }
 
     /**
@@ -144,6 +153,14 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
     }
 
     /**
+     * 按邮件类型统计发送记录总数。
+     */
+    @Override
+    public int countRecordsByType(MailKind type) {
+        return (int) mailRecordRepository.countByType(type);
+    }
+
+    /**
      * 发送后台管理员一次性邮箱登录（OTT）Magic Link 邮件。
      */
     public MailRecord sendOttEmail(String toEmail, String magicLink) {
@@ -166,7 +183,7 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
         List<Long> ids = req.productIds().stream().distinct().toList();
         List<Product> products = productRepository.listByIds(ids);
         String idCsv = ids.stream().map(String::valueOf).collect(Collectors.joining(","));
-        String productLines = products.isEmpty()
+        String productLines = CollectionUtils.isEmpty(products)
             ? idCsv
             : products.stream()
                 .map(p -> "- " + p.getTitle() + " (/products/" + p.getId() + ")")
@@ -275,7 +292,7 @@ public class EmailDispatchServiceImpl implements EmailDispatchService {
         record.setToEmail(toEmail);
         record.setSubject(subject);
         record.setType(type);
-        record.setProductIds(productIds != null ? productIds : "");
+        record.setProductIds(productIds);
         record.setStatus(status);
         record.setDetail(detail);
         record.setCreatedAt(OffsetDateTime.now());

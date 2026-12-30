@@ -48,7 +48,7 @@ public class AnalyticsServiceImpl implements AnalyticsService {
         visit.setPath(StringUtils.hasText(req.path()) ? req.path() : "/");
         visit.setType(type);
         visit.setCountryCode(country);
-        visit.setCity(req.city() != null ? req.city() : "");
+        visit.setCity(req.city());
         visit.setReferrer(StringUtils.hasText(req.referrer())
             ? req.referrer()
             : (StringUtils.hasText(fallbackReferrer) ? fallbackReferrer : "direct"));

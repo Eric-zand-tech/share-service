@@ -27,22 +27,15 @@ public class MailAccountRepository extends CrudRepository<MailAccountMapper, Mai
     }
 
     /**
-     * 获取当前默认启用的发件邮箱配置（若未指定默认则取任意一条启用的配置）。
+     * 获取当前默认启用的发件邮箱配置（若未指定默认则取最近更新的一条启用配置）。
      */
     public MailAccount findActiveDefault() {
-        LambdaQueryWrapper<MailAccount> defaultWrapper = Wrappers.<MailAccount>lambdaQuery()
+        LambdaQueryWrapper<MailAccount> queryWrapper = Wrappers.<MailAccount>lambdaQuery()
             .eq(MailAccount::getActive, true)
-            .eq(MailAccount::getIsDefault, true)
-            .last("LIMIT 1");
-        MailAccount def = getOne(defaultWrapper);
-        if (def != null) {
-            return def;
-        }
-        LambdaQueryWrapper<MailAccount> fallbackWrapper = Wrappers.<MailAccount>lambdaQuery()
-            .eq(MailAccount::getActive, true)
+            .orderByDesc(MailAccount::getIsDefault)
             .orderByDesc(MailAccount::getUpdatedAt)
             .last("LIMIT 1");
-        return getOne(fallbackWrapper);
+        return getOne(queryWrapper);
     }
 
     /**

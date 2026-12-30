@@ -13,9 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
-import java.util.stream.Collectors;
 
 /**
  * 商品 FAQ 管理服务实现：负责按商品维度增删改查 FAQ，并在变更时同步清理商品缓存。
@@ -35,17 +33,11 @@ public class ProductFaqServiceImpl implements ProductFaqService {
     }
 
     /**
-     * 按商品 ID 与关键字查询 FAQ 列表，并附带所属商品标题。
+     * 按商品 ID 与关键字在数据库层关联查询 FAQ 列表及所属商品标题。
      */
     @Override
     public List<ProductFaqResponse> listFaqs(Long productId, String q) {
-        List<ProductFaq> faqs = productFaqRepository.search(productId, false, q);
-        Map<Long, String> titleByProductId = productRepository.list().stream()
-            .collect(Collectors.toMap(Product::getId, Product::getTitle, (a, b) -> a));
-
-        return faqs.stream()
-            .map(faq -> toResponse(faq, titleByProductId.getOrDefault(faq.getProductId(), "")))
-            .toList();
+        return productFaqRepository.searchWithProductTitle(productId, false, q);
     }
 
     /**
@@ -68,8 +60,8 @@ public class ProductFaqServiceImpl implements ProductFaqService {
         OffsetDateTime now = OffsetDateTime.now();
         ProductFaq entity = Objects.nonNull(existing) ? existing : new ProductFaq();
         entity.setProductId(req.productId());
-        entity.setQuestion(req.question().trim());
-        entity.setAnswer(req.answer().trim());
+        entity.setQuestion(req.question());
+        entity.setAnswer(req.answer());
         entity.setSortOrder(Objects.nonNull(req.sortOrder()) ? req.sortOrder() : 0);
         entity.setVisible(Objects.nonNull(req.visible()) ? req.visible() : false);
         entity.setActive(Objects.nonNull(req.active()) ? req.active() : true);
