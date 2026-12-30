@@ -7,7 +7,7 @@ Before writing or modifying ANY code in this repository, you MUST read and stric
 
 ## Non-Negotiable Rules
 1. **Multi-Module Layout**: `share-service` is the Gradle `rootProject`, containing `admin-service` (Java) and `portal-service` (Next.js).
-2. **Backend Stack**: **Pure Java 25** + **Gradle (Kotlin DSL)** + **Spring Boot 4.2.1** + **MyBatis-Plus** + **H2 (in-memory dev) / PostgreSQL (prod)**.
+2. **Backend Stack**: **Pure Java 27** + **Gradle (Kotlin DSL)** + **Spring Boot 4.2.1** + **MyBatis-Plus** + **H2 (in-memory dev) / PostgreSQL (prod)**.
    - Do **NOT** add Kotlin compiler/runtime dependencies (`kotlin-reflect`, `jackson-module-kotlin`) to `admin-service`.
    - Do **NOT** add `spring-boot-starter-jdbc`; all persistence MUST use **MyBatis-Plus**.
    - Domain entity classes MUST NOT have an `Entity` suffix (e.g., `Product`, `ProductSku`, `Category`, `MailAccount`) and MUST NOT declare field default initializers (`= ...`).
